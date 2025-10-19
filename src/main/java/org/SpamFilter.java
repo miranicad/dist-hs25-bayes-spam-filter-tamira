@@ -73,14 +73,29 @@ public class SpamFilter {
             Set<String> uniqueWord = new HashSet<>(Arrays.asList(words));
 
             for (String word : uniqueWord) {
-                if (word == null || word.isEmpty()) {
+                if (word != null) {
                     uniqueWord.add(word);
                 }
             }
             return uniqueWord;
         }
 
-    public void spamProbability (){
+    public double spamProbability (String word) {
+        double probability = 0.0;
 
+
+        return probability;
+
+    }
+    public double hamProbability (String word){
+        double probability = 0.0;
+
+        return probability;
+    }
+
+    public double probability (String word){
+        double probability = 0.0;
+       probability = spamProbability(word) / (spamProbability(word) + hamProbability(word));
+       return probability;
     }
 }
