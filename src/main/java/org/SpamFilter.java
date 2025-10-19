@@ -10,6 +10,7 @@ public class SpamFilter {
     HashMap<String, Integer> hamMap = new HashMap<>();
     public int totalSpamMails;
     public int totalHamMails;
+    double probability = 0.0;
 
     public HashMap<String, Integer> getSpamMap() {
         return spamMap;
@@ -70,32 +71,56 @@ public class SpamFilter {
 
     private Set<String> getUniqueWords(String text) {
             String[] words = text.split(" ");
-            Set<String> uniqueWord = new HashSet<>(Arrays.asList(words));
+            Set<String> uniqueWord = new HashSet<>();
 
-            for (String word : uniqueWord) {
-                if (word != null) {
+            for (String word : words) {
+                if (word != null && !word.isEmpty()) {
                     uniqueWord.add(word);
                 }
             }
             return uniqueWord;
         }
 
-    public double spamProbability (String word) {
-        double probability = 0.0;
-
-
-        return probability;
+    public void notInSpamHam(double alpha){
+        for (String word : hamMap.keySet()) {
+            if (!spamMap.containsKey(word)) {
+                spamMap.put(word, (int)(alpha * totalSpamMails));
+            }
+        }
+        for (String word : spamMap.keySet()) {
+            if (!hamMap.containsKey(word)) {
+                hamMap.put(word, (int)(alpha * totalHamMails));
+            }
+        }
 
     }
+        public double spamProbability (String word) {
+        double probability = 0.0;
+        int value = spamMap.getOrDefault(word,0);
+        probability = value / (double) totalSpamMails;
+
+        return probability;
+    }
+
     public double hamProbability (String word){
         double probability = 0.0;
+        int value = hamMap.getOrDefault(word,0);
+        probability = value / (double) totalHamMails;
 
         return probability;
     }
 
-    public double probability (String word){
-        double probability = 0.0;
-       probability = spamProbability(word) / (spamProbability(word) + hamProbability(word));
-       return probability;
+    public double probability (String emailText){
+        double totalSpamProbability = 1.0;
+        double totalHamProbability = 1.0;
+        Set<String> wordsInEmail = getUniqueWords(emailText);
+
+        for (String word : wordsInEmail) {
+            totalSpamProbability *= spamProbability(word);
+            totalHamProbability *= hamProbability(word);
+        }
+
+        return totalSpamProbability / (totalSpamProbability + totalHamProbability);
+
     }
 }
