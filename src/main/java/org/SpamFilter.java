@@ -8,6 +8,8 @@ import java.util.*;
 public class SpamFilter {
     HashMap<String, Integer> spamMap = new HashMap<>();
     HashMap<String, Integer> hamMap = new HashMap<>();
+    public int totalSpamMails;
+    public int totalHamMails;
 
     public HashMap<String, Integer> getSpamMap() {
         return spamMap;
@@ -29,34 +31,56 @@ public class SpamFilter {
     public void extractMails(String folderPath, boolean isSpam) throws IOException {
         File folder = new File (folderPath);
         File [] files = folder.listFiles();
-
         if (files == null) {
             System.err.println("Fehler: Ordner nicht gefunden oder nicht lesbar: " + folderPath);
             return;
         }
         for (File file : files) {
             if (file == null || !file.isFile()) {
-                continue;
+                readSingleFile(file, isSpam);
             }
-            try {
-                // ISO_8859_1 kann alle Byte-Werte lesen
-                String text = Files.readString(file.toPath(), java.nio.charset.StandardCharsets.ISO_8859_1);
-                String[] words = text.split(" ");
-                Set<String> uniqueWord = new HashSet<>(Arrays.asList(words));
+        }
 
-                for (String word : uniqueWord) {
-                    if (word == null || word.isEmpty()) {
-                        continue;
-                    }
+    }
+
+    private void readSingleFile(File file, boolean isSpam){
+            try {
+                String text = Files.readString(file.toPath(), java.nio.charset.StandardCharsets.ISO_8859_1);
+                Set<String> uniqueWords = getUniqueWords(text);
+                updateWordCounts(uniqueWords,isSpam);
                     if (isSpam) {
-                        spamMap.put(word, spamMap.getOrDefault(word, 0) + 1);
+                        totalSpamMails++;
                     } else {
-                        hamMap.put(word, hamMap.getOrDefault(word, 0) + 1);
+                        totalHamMails++;
                     }
-                }
             } catch (Exception e) {
                 System.err.println("Fehler beim Verarbeiten von: " + file.getName());
             }
         }
+
+    private void updateWordCounts(Set<String> uniqueWords, boolean isSpam) {
+        for (String word : uniqueWords) {
+            if (isSpam) {
+                spamMap.put(word, spamMap.getOrDefault(word, 0) + 1);
+            } else {
+                hamMap.put(word, hamMap.getOrDefault(word, 0) + 1);
+            }
+        }
+    }
+
+    private Set<String> getUniqueWords(String text) {
+            String[] words = text.split(" ");
+            Set<String> uniqueWord = new HashSet<>(Arrays.asList(words));
+
+            for (String word : uniqueWord) {
+                if (word == null || word.isEmpty()) {
+                    continue;
+                }
+            }
+            return uniqueWord;
+        }
+
+    public void spamProbability (){
+
     }
 }
