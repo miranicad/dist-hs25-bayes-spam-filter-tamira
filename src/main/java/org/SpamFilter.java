@@ -36,7 +36,7 @@ public class SpamFilter {
             return;
         }
         for (File file : files) {
-            if (file == null || !file.isFile()) {
+            if (file != null) {
                 readSingleFile(file, isSpam);
             }
         }
@@ -74,7 +74,7 @@ public class SpamFilter {
 
             for (String word : uniqueWord) {
                 if (word == null || word.isEmpty()) {
-                    continue;
+                    uniqueWord.add(word);
                 }
             }
             return uniqueWord;
