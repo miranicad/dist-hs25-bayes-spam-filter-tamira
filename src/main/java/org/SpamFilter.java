@@ -5,14 +5,21 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.*;
 
+/**
+ * Spam Filter implementiert einen Naive Bayes Klassifikation zur Spam und Ham Erkennung
+ */
+
 public class SpamFilter {
+    // Maps speichern für jedes Wort
     HashMap<String, Integer> spamMap = new HashMap<>();
     HashMap<String, Integer> hamMap = new HashMap<>();
+    // Zähler für die Gesamtanzahl der gelernten E-Mails
     public int totalSpamMails;
     public int totalHamMails;
+    // Alpha-Wert für Glättung
     private double alpha;
 
-    // Lese alle E-Mails / Files aus dem Ordner
+    // Liest alle E-Mails / Files aus dem Ordner
     public void extractMails(String folderPath, boolean isSpam) {
         File folder = new File (folderPath);
         File [] files = folder.listFiles();
@@ -27,7 +34,7 @@ public class SpamFilter {
         }
 
     }
-// Einzelnes E-Mail lesen, Wort pro File kommt nur 1 mal vor.
+// Einzelne E-Mails lesen, extrahiert Wörter. Jedes Wort wird pro E-Mail nur 1xmal gezählt.
     private void readSingleFile(File file, boolean isSpam){
             try {
                 String text = Files.readString(file.toPath(), java.nio.charset.StandardCharsets.ISO_8859_1);
@@ -42,7 +49,7 @@ public class SpamFilter {
                 System.err.println("Fehler beim Verarbeiten von: " + file.getName());
             }
         }
-// Anzahl Wörter in Maps updaten
+// Wörterzähler updaten für alle Wörter einer E-Mail
     private void updateWordCounts(Set<String> uniqueWords, boolean isSpam) {
         for (String word : uniqueWords) {
             if (isSpam) {
@@ -52,7 +59,7 @@ public class SpamFilter {
             }
         }
     }
-// Aufteilung der Wörter getrennt durch Leerzeichen
+// Aufteilung der Wörter getrennt durch Leerzeichen, konvertiert zu Kleinbuchstaben, Entfernung der Sonderzeichen
     private Set<String> getUniqueWords(String text) {
             String[] words = text.split(" ");
             Set<String> uniqueWord = new HashSet<>();
@@ -67,7 +74,7 @@ public class SpamFilter {
             }
             return uniqueWord;
         }
-// Glättung falls nicht in Spam oder nicht im Ham
+// Wörter die nur in einer Kategorie vorkommen, werden mit einem kleinen Wert (alpha) in anderen Kategorie eingefügt.
     public void notInSpamHam(double alpha){
         this.alpha = alpha;
         for (String word : hamMap.keySet()) {
@@ -120,7 +127,7 @@ public class SpamFilter {
         return totalSpamProbability / sum;
 
     }
-
+// Testet den Spam-Filter auf einem Testdatensatz und gibt die Genauigkeit aus.
     public void calculateProbability(double alpha, double threshold, String testFolderPath, boolean actuallySpam) {
         reset();
         extractMails("data/ham-anlern", false);
@@ -152,6 +159,10 @@ public class SpamFilter {
                 alpha, threshold, accuracy, correct, total);
 
     }
+    /**
+     * Setzt den Filter zurück (löscht alle gelernten Daten).
+     * Wird vor jedem neuen Training aufgerufen.
+     */
     void reset() {
         spamMap.clear();
         hamMap.clear();
